@@ -4,8 +4,25 @@
         <title>BothaHome | Home</title>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://cloudflareinsights.com; base-uri 'self'; form-action 'self'; object-src 'none'">
         <meta name="description" content="BothaHome - The online resume and professional portfolio hub for the Botha family. Connect with Ricardo, Elzaan, Christelle, and Anuscke.">
-        
+        <link rel="canonical" href="https://www.bothahome.co.za/">
+
+        <!-- Open Graph / Twitter card: controls the share preview on social platforms -->
+        <meta property="og:type" content="website">
+        <meta property="og:site_name" content="BothaHome">
+        <meta property="og:url" content="https://www.bothahome.co.za/">
+        <meta property="og:title" content="BothaHome | The Botha Family">
+        <meta property="og:description" content="The online resume and professional portfolio hub for the Botha family.">
+        <meta property="og:image" content="https://www.bothahome.co.za/assets/images/og-image.png">
+        <meta property="og:image:type" content="image/png">
+        <meta property="og:image:width" content="1200">
+        <meta property="og:image:height" content="630">
+        <meta name="twitter:card" content="summary_large_image">
+        <meta name="twitter:title" content="BothaHome | The Botha Family">
+        <meta name="twitter:description" content="The online resume and professional portfolio hub for the Botha family.">
+        <meta name="twitter:image" content="https://www.bothahome.co.za/assets/images/og-image.png">
+
         <!-- JSON-LD Structured Data for SEO -->
         <script type="application/ld+json">
         {
@@ -60,22 +77,40 @@
         }
         </script>
         
-        <!-- Google Fonts Preconnections -->
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@300&family=Raleway&display=swap">
-        
+        <!-- Self-hosted fonts: preload the two woff2 files, then the @font-face declarations.
+             crossorigin is required for font preloads even for same-origin files. -->
+        <link rel="preload" href="assets/fonts/oswald-300-latin.woff2" as="font" type="font/woff2" crossorigin>
+        <link rel="preload" href="assets/fonts/raleway-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+        <link rel="stylesheet" type="text/css" href="assets/css/fonts.css">
+
         <link rel="icon" type="image/svg" href="logo/dynamic-icon.svg">
         
-        <!-- Critical Asset Preloads (LCP Optimization) -->
-        <link rel="preload" as="image" href="assets/images/botha_welcome1.webp" type="image/webp">
-        
+        <!-- Critical Asset Preloads (LCP Optimization).
+             Each breakpoint preloads exactly the hero variant its CSS uses. -->
+        <link rel="preload" as="image" href="assets/images/botha_welcome1.webp" type="image/webp" media="(min-width: 1281px)">
+        <link rel="preload" as="image" href="assets/images/botha_welcome1_1600.webp" type="image/webp" media="(min-width: 431px) and (max-width: 1280px)">
+        <link rel="preload" as="image" href="assets/images/botha_welcome1_800.webp" type="image/webp" media="(max-width: 430px)">
+
         <!-- Stylesheets -->
         <link rel="stylesheet" type="text/css" href="assets/css/home.css" media="screen and (min-width: 431px)">
         <link rel="stylesheet" type="text/css" href="assets/css/small.css" media="screen and (max-width: 430px)">
         <link rel="stylesheet" type="text/css" href="assets/css/wide.css" media="screen and (min-width: 1500px)">
     </head>
     <body>
+        <!-- Anti-FOUC: apply the saved/system theme before first paint.
+             Runs synchronously here because the deferred theme.js only fires on
+             DOMContentLoaded, which would let a dark-mode visitor see a light flash. -->
+        <script>
+            (function () {
+                try {
+                    var saved = localStorage.getItem('theme');
+                    var dark = saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                    if (dark) document.body.classList.add('dark-theme');
+                    var btn = document.getElementById('theme-toggle');
+                    if (btn) btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+                } catch (e) { /* localStorage unavailable — theme.js will handle it later */ }
+            })();
+        </script>
         <!-- Theme Toggle Button -->
         <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle dark mode" aria-pressed="false">
             <svg class="sun-icon" viewBox="0 0 24 24" width="22" height="22">

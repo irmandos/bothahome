@@ -54,9 +54,40 @@ function injectBuildMeta(htmlPath, version) {
   const html = fs.readFileSync(htmlPath, 'utf8');
   if (!html.includes('build-version')) {
     const meta = `<meta name="build-version" content="${version.fingerprint} | ${version.commit} | ${version.buildTime}">`;
-    const updated = html.replace(/(<head\s*>)/i, `$1\n        ${meta}`);
+    let updated = html.replace(/(<head\s*>)/i, `$1\n        ${meta}`);
+    // Copyright year is stamped at build time so the footer never goes stale.
+    updated = updated.replace(/copyright © \d{4}/g, `copyright © ${new Date().getFullYear()}`);
     fs.writeFileSync(htmlPath, updated);
   }
+}
+
+// ---------------------------------------------------------------------------
+// Social share image (og:image): chat apps (WhatsApp, LinkedIn, X) cannot
+// render SVG for og:image and fetch the image once server-side, so a
+// theme-dynamic SVG is impossible there. We rasterize the dark-theme logo
+// (light strokes/text) onto the site's dark background (#0f0f11) once at
+// build time — readable in both light and dark chat themes.
+// ---------------------------------------------------------------------------
+async function generateOgImage() {
+  const svgPath = path.join(srcDir, 'logo', 'dark-logo.svg');
+  if (!fs.existsSync(svgPath)) {
+    console.warn('og-image skipped: src/logo/dark-logo.svg not found');
+    return;
+  }
+  const logoBuf = await sharp(svgPath, { density: 300 })
+    // The SVG viewBox carries empty space on the right; trim() removes it so
+    // the composite gravity:'center' genuinely centers the visible logo.
+    .trim()
+    .resize({ width: 900 }) // logo aspect ~1042x281 -> 900x243, centered with breathing room
+    .png()
+    .toBuffer();
+  await sharp({
+    create: { width: 1200, height: 630, channels: 4, background: '#0f0f11' },
+  })
+    .composite([{ input: logoBuf, gravity: 'center' }])
+    .png({ compressionLevel: 9 })
+    .toFile(path.join(distDir, 'assets', 'images', 'og-image.png'));
+  console.log('Generated og-image.png from dark-logo.svg (1200x630)');
 }
 
 // Helper to copy files recursively
@@ -129,8 +160,12 @@ async function build() {
   fs.writeFileSync(path.join(distDir, 'version.json'), JSON.stringify(version, null, 2));
   console.log(`Build version: ${version.fingerprint} (${version.commit} @ ${version.buildTime})`);
 
+  // 1.6 Social share image (og:image) rasterized from the site logo
+  fs.mkdirSync(path.join(distDir, 'assets', 'images'), { recursive: true });
+  await generateOgImage();
+
   // 2. Copy CNAME, logos, and HTML files (+ inject build-version meta into pages)
-  const rootFiles = ['index.html', 'privacy-policy.html', 'terms-of-service.html', 'CNAME'];
+  const rootFiles = ['index.html', 'privacy-policy.html', 'terms-of-service.html', 'CNAME', 'robots.txt', 'sitemap.xml'];
   rootFiles.forEach(file => {
     const srcPath = path.join(srcDir, file);
     if (fs.existsSync(srcPath)) {
@@ -144,6 +179,12 @@ async function build() {
 
   if (fs.existsSync(path.join(srcDir, 'logo'))) {
     copyDir(path.join(srcDir, 'logo'), path.join(distDir, 'logo'));
+  }
+
+  // 2.5 Copy self-hosted font files (referenced by fonts.css via @font-face)
+  if (fs.existsSync(path.join(srcDir, 'assets', 'fonts'))) {
+    copyDir(path.join(srcDir, 'assets', 'fonts'), path.join(distDir, 'assets', 'fonts'));
+    console.log('Copied font files:', fs.readdirSync(path.join(distDir, 'assets', 'fonts')).join(', '));
   }
 
   // 3. Process CSS files (minify)
@@ -222,6 +263,28 @@ async function build() {
           .webp({ quality: 80 })
           .toFile(webpPath);
         console.log(`Generated WebP: ${baseName}.webp`);
+      }
+
+      // Responsive hero variants: the hero background is 2979x3025 (~537KB webp),
+      // which is the LCP bottleneck on small screens. Generate 800px and 1600px
+      // wide variants for the mobile / mid-screen CSS breakpoints (small.css and
+      // the mid-width media query in home.css reference these filenames).
+      if (baseName === 'botha_welcome1') {
+        for (const width of [800, 1600]) {
+          const meta = await sharp(srcPath).metadata();
+          if (meta.width > width) {
+            // Variants are referenced by CSS/preload in src, so they are also
+            // generated into src/ (committed) — same convention as the .webp
+            // derivatives — and copied to dist with the other images.
+            const srcVariantPath = path.join(imageSrcDir, `${baseName}_${width}.webp`);
+            if (!fs.existsSync(srcVariantPath)) {
+              await sharp(srcPath).resize({ width }).webp({ quality: 80 }).toFile(srcVariantPath);
+              console.log(`Generated hero variant in src: ${baseName}_${width}.webp`);
+            }
+            await sharp(srcPath).resize({ width }).webp({ quality: 80 }).toFile(path.join(imageDistDir, `${baseName}_${width}.webp`));
+            console.log(`Generated hero variant: ${baseName}_${width}.webp`);
+          }
+        }
       }
     } else {
           // Copy other assets (like WebP or SVG icons) directly

@@ -20,7 +20,10 @@ Rules:
 ## Tech Stack
 
 - Framework: Vanilla HTML/CSS/JS
-- Build: Node.js build.js (sharp, CleanCSS, Terser)
+- Build: Node.js build.js (sharp, CleanCSS, Terser). Build-time stamps: copyright year, build-version meta, og-image.png (from dark-logo.svg), hero webp variants. Copies robots.txt/sitemap.xml/fonts.
+- Fonts: self-hosted latin woff2 (Oswald 300, Raleway) in src/assets/fonts, declared in assets/css/fonts.css — no Google Fonts CDN.
+- Security: meta CSP in every page + Cloudflare edge headers (HSTS/XFO/nosniff/Referrer-Policy) via a Response Header Transform rule; domain is Cloudflare-proxied (Full strict).
+- Accessibility: prefers-reduced-motion respected in CSS (home.css, small.css) and cards.js.
 - Tests: Vitest + JSDOM (tests/website.test.js)
 - CI/CD: GitHub Actions (.github/workflows/deploy.yml)
 - Hosting: GitHub Pages

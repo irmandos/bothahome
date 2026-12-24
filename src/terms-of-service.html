@@ -4,13 +4,27 @@
     <title>BothaHome | Terms of Service</title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self'; font-src 'self'; connect-src https://cloudflareinsights.com; base-uri 'self'; form-action 'self'; object-src 'none'">
     <meta name="description" content="Terms of Service for BothaHome portfolio hub and authenticated services.">
-    
-    <!-- Google Fonts Preconnections -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@300&family=Raleway&display=swap">
-    
+    <link rel="canonical" href="https://www.bothahome.co.za/terms-of-service.html">
+
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="BothaHome">
+    <meta property="og:url" content="https://www.bothahome.co.za/terms-of-service.html">
+    <meta property="og:title" content="BothaHome | Terms of Service">
+    <meta property="og:description" content="Terms of Service for BothaHome portfolio hub and authenticated services.">
+    <meta property="og:image" content="https://www.bothahome.co.za/assets/images/og-image.png">
+    <meta property="og:image:type" content="image/png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="BothaHome | Terms of Service">
+    <meta name="twitter:description" content="Terms of Service for BothaHome portfolio hub and authenticated services.">
+    <meta name="twitter:image" content="https://www.bothahome.co.za/assets/images/og-image.png">
+
+    <!-- Self-hosted fonts: preload the two woff2 files, then the @font-face declarations. -->
+    <link rel="preload" href="assets/fonts/oswald-300-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/raleway-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" type="text/css" href="assets/css/fonts.css">
+
     <link rel="icon" type="image/svg" href="logo/dynamic-icon.svg">
     
     <!-- Stylesheets -->
@@ -19,6 +33,18 @@
     <link rel="stylesheet" type="text/css" href="assets/css/wide.css" media="screen and (min-width: 1500px)">
 </head>
 <body class="policy-body">
+    <!-- Anti-FOUC: apply the saved/system theme before first paint (see theme.js) -->
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('theme');
+                var dark = saved === 'dark' || (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                if (dark) document.body.classList.add('dark-theme');
+                var btn = document.getElementById('theme-toggle');
+                if (btn) btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+            } catch (e) { /* localStorage unavailable — theme.js will handle it later */ }
+        })();
+    </script>
     <!-- Theme Toggle Button -->
     <button id="theme-toggle" class="theme-toggle-btn" aria-label="Toggle dark mode" aria-pressed="false">
         <svg class="sun-icon" viewBox="0 0 24 24" width="22" height="22">

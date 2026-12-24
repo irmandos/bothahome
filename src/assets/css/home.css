@@ -150,6 +150,14 @@ section#welcome {
     padding: 3em 2em;
 }
 
+/* Mid-size screens (431px–1280px) use the 1600px-wide hero variant generated
+   at build time; full size only loads above 1280px where it earns its bytes. */
+@media screen and (min-width: 431px) and (max-width: 1280px) {
+    section#welcome {
+        background-image: linear-gradient(rgba(25, 25, 25, 0.65), rgba(25, 25, 25, 0.75)), url('../images/botha_welcome1_1600.webp');
+    }
+}
+
 @supports not (background-image: url('../images/botha_welcome1.webp')) {
     section#welcome {
         background-image: linear-gradient(rgba(25, 25, 25, 0.65), rgba(25, 25, 25, 0.75)), url('../images/botha_welcome1.jpg');
@@ -438,6 +446,31 @@ section#meet_us .parent .card:focus-within .profile-img-wrapper img {
 .reveal.revealed {
     opacity: 1;
     transform: translateY(0);
+}
+
+/* Accessibility: respect the OS-level "reduce motion" setting —
+   reveal animations become instant, transitions are dropped.
+   Content stays fully visible (no opacity/transform hiding). */
+@media (prefers-reduced-motion: reduce) {
+    .reveal {
+        opacity: 1;
+        transform: none;
+        transition: none;
+        will-change: auto;
+    }
+    .reveal.revealed {
+        opacity: 1;
+        transform: none;
+    }
+    /* !important so this beats the higher-specificity body.dark-theme definition */
+    * {
+        --theme-transition: none !important;
+    }
+    section#meet_us .parent .card,
+    section#meet_us .parent .card.revealed {
+        transition: none;
+        transform: none;
+    }
 }
 
 /* Override reveal transition for cards after they are visible to enable smooth 3D tilt resets */

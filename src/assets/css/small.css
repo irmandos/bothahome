@@ -137,7 +137,9 @@ section#welcome {
     text-align: center;
     min-height: 350px;
     width: 100%;
-    background-image: linear-gradient(rgba(25, 25, 25, 0.7), rgba(25, 25, 25, 0.8)), url('../images/botha_welcome1.webp');
+    /* Mobile uses the 800px-wide hero variant generated at build time —
+       the full-size image is 2979px wide and would waste ~500KB on phones. */
+    background-image: linear-gradient(rgba(25, 25, 25, 0.7), rgba(25, 25, 25, 0.8)), url('../images/botha_welcome1_800.webp');
     background-size: cover;
     background-position: center top;
     background-repeat: no-repeat;
@@ -322,6 +324,29 @@ section#meet_us .parent .card p.quote {
 .reveal.revealed {
     opacity: 1;
     transform: translateY(0);
+}
+
+/* Accessibility: respect the OS-level "reduce motion" setting —
+   reveal animations become instant, transitions are dropped. */
+@media (prefers-reduced-motion: reduce) {
+    .reveal {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+    .reveal.revealed {
+        opacity: 1;
+        transform: none;
+    }
+    /* !important so this beats the higher-specificity body.dark-theme definition */
+    * {
+        --theme-transition: none !important;
+    }
+    section#meet_us .parent .card,
+    section#meet_us .parent .card.revealed {
+        transition: none;
+        transform: none;
+    }
 }
 
 /* Override reveal transition for cards after they are visible to enable smooth 3D tilt resets */

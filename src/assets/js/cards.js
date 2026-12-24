@@ -1,8 +1,10 @@
 document.addEventListener('DOMContentLoaded', () => {
-  // Only apply tilt and mouse glow on devices that support hover (desktops/laptops)
+  // Only apply tilt and mouse glow on devices that support hover (desktops/laptops),
+  // and never for users who asked the OS to reduce motion
   const isHoverable = window.matchMedia('(hover: hover)').matches;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  if (isHoverable) {
+  if (isHoverable && !reduceMotion) {
     const cards = document.querySelectorAll('.card');
 
     cards.forEach(card => {

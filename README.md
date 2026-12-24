@@ -70,11 +70,18 @@ npm run build
 This runs the [build.js](build.js) compiler script, which:
 1. Re-creates a clean `dist/` directory.
 2. Minifies all CSS stylesheets in `src/assets/css/` to optimize load times.
-3. Automatically generates WebP versions of any new JPEG/PNG images using `sharp`.
-4. Copies all HTML pages, dynamic logo assets, and your `CNAME` domain configuration.
-5. **Cache-busts every CSS/JS asset** — each minified file is emitted with a content-hash filename (e.g. `theme.d5c799c31d.js`) and the HTML is rewritten to reference it. New content ⇒ new hash ⇒ new URL, so browsers can never serve a stale cached asset (GitHub Pages pins `max-age=600`).
-6. **Writes a build fingerprint** to `dist/version.json` (git commit short SHA, `buildTime`, content hash, `fingerprint`) and injects a `<meta name="build-version" content="…">` tag into every served HTML page.
-7. Ignores the compiled `dist/` directory locally to keep the git history clean.
+3. **Fonts are self-hosted** — `fonts.css` declares `@font-face` for the latin subsets of Oswald 300 and Raleway (woff2 files in `src/assets/fonts/`, copied to `dist/` by the build), with preloads in every page. The Google Fonts CDN request is gone: one fewer third-party dependency, faster first paint, no external font SPOF.
+4. Automatically generates WebP versions of any new JPEG/PNG images using `sharp`.
+5. **Generates responsive hero variants** — `botha_welcome1_800.webp` and `botha_welcome1_1600.webp` are produced from the 2979px master so the mobile (`small.css`) and mid-screen (`home.css` 431–1280px) breakpoints load a right-sized hero instead of the full ~537KB image. Each breakpoint's `<link rel="preload">` in `index.html` is media-scoped to exactly the variant its CSS uses.
+6. Copies all HTML pages, `robots.txt`, `sitemap.xml`, dynamic logo assets, and your `CNAME` domain configuration — and **generates the social share image** `assets/images/og-image.png` (1200×630) by rasterizing the dark-theme logo (`logo/dark-logo.svg`) onto the site's dark background. Chat apps (WhatsApp/LinkedIn/X) can't render SVG for `og:image` and fetch the image once server-side, so a theme-dynamic share image isn't possible; the dark card is readable in both light and dark chat themes.
+7. **Stamps the copyright year** — the footer `copyright © YYYY` in every page is rewritten to the current year at build time, so the footer is always correct on deploy without manual edits (the year in `src/` HTML is ignored).
+8. **Cache-busts every CSS/JS asset** — each minified file is emitted with a content-hash filename (e.g. `theme.d5c799c31d.js`) and the HTML is rewritten to reference it. New content ⇒ new hash ⇒ new URL, so browsers can never serve a stale cached asset (GitHub Pages pins `max-age=600`).
+9. **Ships a Content-Security-Policy** via `<meta http-equiv>` in every page: everything restricted to self-origin, except the inline pre-paint theme script (`unsafe-inline`) and Cloudflare Web Analytics. GitHub Pages cannot set HTTP response headers, so the meta policy is the on-site portion of the security story — HSTS and X-Frame-Options still require an edge layer (Cloudflare proxy).
+10. **Writes a build fingerprint** to `dist/version.json` (git commit short SHA, `buildTime`, content hash, `fingerprint`) and injects a `<meta name="build-version" content="…">` tag into every served HTML page.
+11. Ignores the compiled `dist/` directory locally to keep the git history clean.
+
+### ♿ Accessibility & motion
+Scroll-reveal animations, card tilt effects and theme transitions all respect the OS-level **`prefers-reduced-motion`** setting: elements appear instantly, transitions are dropped, and the JS tilt effect in `cards.js` disables itself for those users. Content is never hidden behind animation states.
 
 ### 🔎 Verifying a deployment actually updated
 Because the CDN caches for 10 minutes, an easy way to confirm a deploy landed is to check the **build fingerprint** (it changes with every commit/content change):

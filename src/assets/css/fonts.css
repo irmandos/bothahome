@@ -1,0 +1,19 @@
+/* Self-hosted fonts (replaces the Google Fonts CDN request).
+   Latin subsets only — the site is English-only.
+   Files are versioned by the build's cache-busting hash like every other CSS/JS asset. */
+
+@font-face {
+    font-family: "Oswald";
+    font-style: normal;
+    font-weight: 300;
+    font-display: swap;
+    src: url("../fonts/oswald-300-latin.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: "Raleway";
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url("../fonts/raleway-400-latin.woff2") format("woff2");
+}
