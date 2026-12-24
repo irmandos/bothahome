@@ -32,7 +32,7 @@ The codebase is structured to separate source files, automated tests, build tool
 ## 🛠️ Local Development & Operations
 
 ### 📋 Prerequisites
-- **Node.js**: Version `22` or higher is required (**jsdom 30 requires Node `^22.22.2`**; the CI runner also pins Node 22).
+- **Node.js**: Version `22` or higher is required (**jsdom 31 requires Node `^22.22.2` or `^24.15.0`+**; the CI runner also pins Node 22).
 - **npm**: Version `9` or higher.
 
 ### 📥 1. Installation
